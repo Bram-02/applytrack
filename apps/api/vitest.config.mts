@@ -4,5 +4,9 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/**/*.test.ts"],
+    env: {
+      // Fast hashing in tests; production uses the default (10)
+      BCRYPT_ROUNDS: "4",
+    },
   },
 });

@@ -26,6 +26,8 @@ services:
       PORT: 4000
       DATABASE_URL: postgresql://applytrack:applytrack@db:5432/applytrack?schema=public
       CORS_ORIGIN: http://localhost:5173
+      # Override in a .env file next to this compose file for anything beyond local testing
+      JWT_SECRET: ${JWT_SECRET:-local-compose-secret-change-me-0123456789abcdef}
     ports:
       - "4000:4000"
     depends_on:
