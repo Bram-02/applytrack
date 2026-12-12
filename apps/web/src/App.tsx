@@ -1,7 +1,68 @@
-export function App() {
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useState } from "react";
+import { createBrowserRouter, RouterProvider, type RouteObject } from "react-router";
+import { AuthProvider, useAuth } from "./auth/AuthContext";
+import { PublicOnly, RequireAuth } from "./auth/guards";
+import { LoginPage } from "./auth/LoginPage";
+import { RegisterPage } from "./auth/RegisterPage";
+
+function HomePlaceholder() {
+  const { user, logout } = useAuth();
   return (
-    <main className="grid min-h-dvh place-items-center p-6">
-      <h1 className="font-display text-5xl font-semibold">ApplyTrack</h1>
+    <main className="p-8">
+      <h1 className="font-display text-4xl font-semibold">Hi, {user?.name}</h1>
+      <button onClick={logout} className="mt-4 text-stamp underline">
+        Sign out
+      </button>
     </main>
+  );
+}
+
+function NotFound() {
+  return (
+    <main className="grid min-h-dvh place-items-center p-8 text-center">
+      <div>
+        <h1 className="font-display text-4xl font-semibold">Page not found</h1>
+        <a href="/" className="mt-3 inline-block text-stamp underline">
+          Go to your dashboard
+        </a>
+      </div>
+    </main>
+  );
+}
+
+export const routes: RouteObject[] = [
+  {
+    element: <PublicOnly />,
+    children: [
+      { path: "/login", element: <LoginPage /> },
+      { path: "/register", element: <RegisterPage /> },
+    ],
+  },
+  {
+    element: <RequireAuth />,
+    children: [{ path: "/", element: <HomePlaceholder /> }],
+  },
+  { path: "*", element: <NotFound /> },
+];
+
+export function createQueryClient() {
+  return new QueryClient({
+    defaultOptions: {
+      queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false },
+    },
+  });
+}
+
+const router = createBrowserRouter(routes);
+
+export function App() {
+  const [queryClient] = useState(createQueryClient);
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
+    </QueryClientProvider>
   );
 }
