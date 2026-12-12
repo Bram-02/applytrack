@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { requireAuth } from "../../middleware/require-auth";
 import { HttpError } from "../../utils/http-error";
 import {
   EmailAlreadyExistsError,
@@ -54,6 +55,16 @@ export function authRouter({ users }: AuthDeps): Router {
     }
 
     res.json({ user: toPublicUser(user), token: signAccessToken(user.id) });
+  });
+
+  // Current user, used by the frontend to restore a session from a stored token.
+  router.get("/me", requireAuth, async (req, res) => {
+    const user = await users.findById(req.userId!);
+
+    // Valid token but the account no longer exists
+    if (!user) throw new HttpError(401, "User no longer exists");
+
+    res.json({ user: toPublicUser(user) });
   });
 
   return router;
