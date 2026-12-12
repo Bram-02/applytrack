@@ -16,7 +16,9 @@ export function AppLayout() {
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
-      <header className="sticky top-0 z-20 flex flex-col bg-board text-flap lg:h-dvh lg:py-6">
+      {/* The wrapper stretches with the page so the dark column always reaches the bottom */}
+      <div className="sticky top-0 z-20 bg-board lg:static">
+      <header className="flex flex-col bg-board text-flap lg:sticky lg:top-0 lg:h-dvh lg:py-6">
         <div className="flex items-center justify-between gap-4 px-4 py-3 lg:block lg:px-5 lg:py-0">
           <NavLink to="/" aria-label="ApplyTrack home">
             <FlapText text="ApplyTrack" size="sm" />
@@ -64,6 +66,7 @@ export function AppLayout() {
           </button>
         </div>
       </header>
+      </div>
 
       <main className="min-w-0 px-4 py-6 sm:px-8 lg:py-10">
         <Outlet />
