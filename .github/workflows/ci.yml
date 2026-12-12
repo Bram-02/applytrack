@@ -17,7 +17,7 @@ jobs:
       run:
         working-directory: apps/api
     env:
-      # Only needed so Prisma can load the schema; tests do not connect to a database yet.
+      # Only needed so Prisma can load the schema; tests use in-memory repositories.
       DATABASE_URL: postgresql://applytrack:applytrack@localhost:5432/applytrack
     steps:
       - name: Checkout
@@ -27,9 +27,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/api/package-lock.json
 
-      - name: Install dependencies
-        run: npm install
+      - name: Install dependencies (exact versions from the lockfile)
+        run: npm ci
 
       - name: Generate Prisma client
         run: npx prisma generate
