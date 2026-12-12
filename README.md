@@ -6,6 +6,8 @@ ApplyTrack helps job seekers keep every application in one place: which company,
 
 [![CI](https://github.com/Bram-02/applytrack/actions/workflows/ci.yml/badge.svg)](https://github.com/Bram-02/applytrack/actions/workflows/ci.yml)
 ![status](https://img.shields.io/badge/status-in%20development-orange)
+
+![Dashboard with the next deadlines shown as a departure board](docs/screenshots/dashboard.png)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 
 ## Features
@@ -15,14 +17,14 @@ ApplyTrack helps job seekers keep every application in one place: which company,
 - JWT authentication: register, login, current user (bcrypt password hashing)
 - Applications API: CRUD, filter by stage, search, sort, pagination
 - Stage changes recorded as a timeline; dashboard stats (response rate, upcoming deadlines)
+- Web app: sign-in, dashboard with a departures-board of deadlines, Kanban board with drag and
+  drop (mouse and keyboard), searchable applications table with add/edit dialog
 - Liveness and readiness endpoints for monitoring and container orchestration
 - PostgreSQL schema (Prisma ORM): users, applications, status history
 - Docker Compose for PostgreSQL + API, multi-stage non-root Docker image
 - Automated tests (Vitest + Supertest) and GitHub Actions CI (test + image build)
 
 **Planned** — see [docs/ROADMAP.md](docs/ROADMAP.md)
-- Kanban board (drag & drop between stages)
-- Dashboard with statistics and upcoming deadlines
 - Containerized deployment, monitoring (Prometheus + Grafana), Kubernetes manifests
 
 ## Tech Stack
@@ -31,8 +33,8 @@ ApplyTrack helps job seekers keep every application in one place: which company,
 |---|---|
 | Backend | Node.js 22, Express 5, TypeScript, Zod 4, JWT, bcrypt |
 | Database | PostgreSQL 16, Prisma ORM |
-| Frontend (planned) | React, Vite, Tailwind CSS |
-| Testing | Vitest 4, Supertest |
+| Frontend | React 19, Vite, TypeScript, Tailwind CSS 4, TanStack Query, React Router, dnd-kit |
+| Testing | Vitest 4, Supertest, Testing Library |
 | DevOps | Docker, Docker Compose, GitHub Actions |
 
 ## Project Structure
@@ -40,6 +42,8 @@ ApplyTrack helps job seekers keep every application in one place: which company,
 ```
 applytrack/
 ├── apps/
+│   ├── web/                # Web app (React + Vite)
+│   │   └── src/            # auth, dashboard, board, applications, components, lib
 │   └── api/                # REST API (Express + TypeScript)
 │       ├── prisma/         # Database schema & migrations
 │       ├── src/
@@ -88,6 +92,18 @@ Check that it works:
 curl http://localhost:4000/api/health
 ```
 
+### Run the web app
+
+In a second terminal, with the API running:
+
+```bash
+cd apps/web
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. Requests to `/api` are forwarded to the API on port 4000.
+
 ### Run everything with Docker
 
 ```bash
@@ -98,9 +114,17 @@ curl http://localhost:4000/api/health/ready
 ### Run tests
 
 ```bash
-cd apps/api
-npm test
+cd apps/api && npm test   # API
+cd apps/web && npm test   # web app
 ```
+
+## Screenshots
+
+| Board | Applications |
+|---|---|
+| ![Kanban board](docs/screenshots/board.png) | ![Applications table](docs/screenshots/applications.png) |
+
+Screenshots use fictional companies.
 
 ## API Endpoints
 

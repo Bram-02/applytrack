@@ -32,18 +32,21 @@ Every item below is sized to be one or two focused commits.
 
 ## Phase 2 — Frontend (22 Dec – 10 Jan)
 
-- [ ] React + Vite + TypeScript + Tailwind CSS app in `apps/web`
-- [ ] Routing, layout, dark/light theme
-- [ ] Login & register pages, protected routes
-- [ ] Applications table with filters and search
-- [ ] Add / edit application form with validation
-- [ ] Kanban board with drag & drop between stages (dnd-kit)
-- [ ] Dashboard: stage funnel, weekly activity chart, deadline list
+- [x] React + Vite + TypeScript + Tailwind CSS app in `apps/web`
+- [x] Routing and layout
+- [ ] Dark theme
+- [x] Login & register pages, protected routes
+- [x] Applications table with filters and search
+- [x] Add / edit application form with validation
+- [x] Kanban board with drag & drop between stages (dnd-kit)
+- [x] Dashboard: pipeline, key numbers, deadline board
+- [ ] Weekly activity chart
 - [ ] Application detail page with status timeline
-- [ ] Responsive / mobile layout, loading and empty states
+- [x] Responsive / mobile layout, loading and empty states
 
 ## Phase 3 — DevOps (11 – 20 Jan)
 
+- [x] Web app in CI (typecheck, test, build)
 - [ ] Frontend Dockerfile (Nginx) and full-stack Docker Compose
 - [ ] Push images to GitHub Container Registry from CI
 - [ ] Deploy (API + database + web) with automatic deploy on `main`
