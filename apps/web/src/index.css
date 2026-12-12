@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/*
+ * ApplyTrack design tokens
+ * Paper and ink for the working surfaces (it is, after all, a pile of forms);
+ * one departure-board element carries the personality.
+ */
+@theme {
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
+
+  --color-paper: #eef1ec;
+  --color-sheet: #fbfcfa;
+  --color-ink: #1d2a33;
+  --color-ink-soft: #55636b;
+  --color-line: #cfd6cf;
+  --color-stamp: #2f5d8a;
+  --color-stamp-deep: #234a70;
+  --color-danger: #b5483b;
+
+  /* Departure board */
+  --color-board: #16302f;
+  --color-board-row: #1d3b3a;
+  --color-flap: #f2c14e;
+  --color-flap-dim: #b8a26a;
+
+  /* One hue per stage, used for column markers and status chips */
+  --color-stage-wishlist: #7d848c;
+  --color-stage-applied: #2f5d8a;
+  --color-stage-assessment: #6b5ca5;
+  --color-stage-interview: #b07d12;
+  --color-stage-offer: #2e8b57;
+  --color-stage-accepted: #1f6f4a;
+  --color-stage-rejected: #b5483b;
+  --color-stage-withdrawn: #85776a;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-stamp);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
