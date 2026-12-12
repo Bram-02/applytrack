@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { createBrowserRouter, RouterProvider, type RouteObject } from "react-router";
 import { ApplicationsPage } from "./applications/ApplicationsPage";
+import { BoardPage } from "./board/BoardPage";
 import { AppLayout } from "./components/AppLayout";
 import { AuthProvider, useAuth } from "./auth/AuthContext";
 import { PublicOnly, RequireAuth } from "./auth/guards";
@@ -41,6 +42,7 @@ export const routes: RouteObject[] = [
         element: <AppLayout />,
         children: [
           { path: "/", element: <HomePlaceholder /> },
+          { path: "/board", element: <BoardPage /> },
           { path: "/applications", element: <ApplicationsPage /> },
         ],
       },
