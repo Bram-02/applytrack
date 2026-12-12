@@ -6,8 +6,10 @@ import {
   changeStatusSchema,
   createApplicationSchema,
   listApplicationsQuerySchema,
+  statsQuerySchema,
   updateApplicationSchema,
 } from "./application.schemas";
+import { computeStats } from "./application.stats";
 import type { ApplicationRecord } from "./application.types";
 
 export type ApplicationDeps = {
@@ -48,6 +50,20 @@ export function applicationRouter({ applications }: ApplicationDeps): Router {
     res.status(201).location(`/api/applications/${app.id}`).json({
       application: toApplicationResponse(app),
     });
+  });
+
+  // Dashboard numbers. Registered before "/:id" so "stats" is not read as an id.
+  router.get("/stats", async (req, res) => {
+    const { days } = statsQuerySchema.parse(req.query);
+    const now = new Date();
+    const until = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
+
+    const [counts, upcoming] = await Promise.all([
+      applications.countByStatus(req.userId!),
+      applications.upcomingDeadlines(req.userId!, now, until, 10),
+    ]);
+
+    res.json({ days, ...computeStats(counts, upcoming, now) });
   });
 
   router.get("/:id", async (req, res) => {
