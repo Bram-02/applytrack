@@ -4,7 +4,7 @@ import { buildTestApp } from "./helpers";
 
 describe("error handling", () => {
   it("returns 404 JSON for unknown routes", async () => {
-    const res = await request(buildTestApp()).get("/api/does-not-exist");
+    const res = await request(buildTestApp().app).get("/api/does-not-exist");
 
     expect(res.status).toBe(404);
     expect(res.body).toEqual({
@@ -13,7 +13,7 @@ describe("error handling", () => {
   });
 
   it("returns 400 for malformed JSON bodies", async () => {
-    const res = await request(buildTestApp())
+    const res = await request(buildTestApp().app)
       .post("/api/health")
       .set("Content-Type", "application/json")
       .send('{"company": "Acme",');
@@ -23,7 +23,7 @@ describe("error handling", () => {
   });
 
   it("allows the configured CORS origin", async () => {
-    const res = await request(buildTestApp())
+    const res = await request(buildTestApp().app)
       .get("/api/health")
       .set("Origin", "http://localhost:5173");
 

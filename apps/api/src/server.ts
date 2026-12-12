@@ -1,8 +1,12 @@
 import { createApp } from "./app";
 import { config } from "./config";
 import { checkDatabase, prisma } from "./lib/prisma";
+import { createPrismaUserRepository } from "./modules/users/prisma-user.repository";
 
-const app = createApp({ checkDatabase });
+const app = createApp({
+  checkDatabase,
+  users: createPrismaUserRepository(prisma),
+});
 
 const server = app.listen(config.PORT, () => {
   console.log(`ApplyTrack API listening on http://localhost:${config.PORT} (${config.NODE_ENV})`);
