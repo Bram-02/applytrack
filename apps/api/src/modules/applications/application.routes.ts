@@ -3,6 +3,7 @@ import { requireAuth } from "../../middleware/require-auth";
 import { HttpError } from "../../utils/http-error";
 import type { ApplicationRepository } from "./application.repository";
 import {
+  changeStatusSchema,
   createApplicationSchema,
   listApplicationsQuerySchema,
   updateApplicationSchema,
@@ -58,6 +59,27 @@ export function applicationRouter({ applications }: ApplicationDeps): Router {
     const input = updateApplicationSchema.parse(req.body);
     const app = (await applications.update(req.userId!, req.params.id, input)) ?? notFound();
     res.json({ application: toApplicationResponse(app) });
+  });
+
+  // Used by the Kanban board when a card is dragged to another column.
+  router.patch("/:id/status", async (req, res) => {
+    const { status } = changeStatusSchema.parse(req.body);
+    const app =
+      (await applications.changeStatus(req.userId!, req.params.id, status)) ?? notFound();
+    res.json({ application: toApplicationResponse(app) });
+  });
+
+  // Timeline of stage changes, oldest first.
+  router.get("/:id/history", async (req, res) => {
+    const history = (await applications.history(req.userId!, req.params.id)) ?? notFound();
+    res.json({
+      history: history.map(({ id, fromStatus, toStatus, changedAt }) => ({
+        id,
+        fromStatus,
+        toStatus,
+        changedAt,
+      })),
+    });
   });
 
   router.delete("/:id", async (req, res) => {
