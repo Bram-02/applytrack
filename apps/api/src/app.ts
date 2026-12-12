@@ -3,11 +3,12 @@ import cors from "cors";
 import helmet from "helmet";
 import { config } from "./config";
 import { errorHandler, notFound } from "./middleware/error";
+import { applicationRouter, type ApplicationDeps } from "./modules/applications/application.routes";
 import { authRouter, type AuthDeps } from "./modules/auth/auth.routes";
 import { healthRouter, type HealthDeps } from "./routes/health";
 
 /** External dependencies are injected so tests can replace them. */
-export type AppDeps = HealthDeps & AuthDeps;
+export type AppDeps = HealthDeps & AuthDeps & ApplicationDeps;
 
 /**
  * Builds the Express app without starting a server,
@@ -22,6 +23,7 @@ export function createApp(deps: AppDeps): Express {
 
   app.use("/api/health", healthRouter(deps));
   app.use("/api/auth", authRouter(deps));
+  app.use("/api/applications", applicationRouter(deps));
 
   app.use(notFound);
   app.use(errorHandler);

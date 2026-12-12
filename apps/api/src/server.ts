@@ -1,11 +1,13 @@
 import { createApp } from "./app";
 import { config } from "./config";
 import { checkDatabase, prisma } from "./lib/prisma";
+import { createPrismaApplicationRepository } from "./modules/applications/prisma-application.repository";
 import { createPrismaUserRepository } from "./modules/users/prisma-user.repository";
 
 const app = createApp({
   checkDatabase,
   users: createPrismaUserRepository(prisma),
+  applications: createPrismaApplicationRepository(prisma),
 });
 
 const server = app.listen(config.PORT, () => {
