@@ -13,13 +13,14 @@ ApplyTrack helps job seekers keep every application in one place: which company,
 **Available now**
 - REST API with Express 5 + TypeScript
 - JWT authentication: register, login, current user (bcrypt password hashing)
+- Applications API: CRUD, filter by stage, search, sort, pagination
+- Stage changes recorded as a timeline; dashboard stats (response rate, upcoming deadlines)
 - Liveness and readiness endpoints for monitoring and container orchestration
 - PostgreSQL schema (Prisma ORM): users, applications, status history
 - Docker Compose for PostgreSQL + API, multi-stage non-root Docker image
 - Automated tests (Vitest + Supertest) and GitHub Actions CI (test + image build)
 
 **Planned** — see [docs/ROADMAP.md](docs/ROADMAP.md)
-- Application CRUD with filtering, search, and pagination
 - Kanban board (drag & drop between stages)
 - Dashboard with statistics and upcoming deadlines
 - Containerized deployment, monitoring (Prometheus + Grafana), Kubernetes manifests
@@ -44,7 +45,7 @@ applytrack/
 │       ├── src/
 │       │   ├── lib/        # Prisma client
 │       │   ├── middleware/ # Error handling, 404, requireAuth
-│       │   ├── modules/    # Feature modules (auth, users)
+│       │   ├── modules/    # Feature modules (auth, users, applications)
 │       │   ├── routes/     # Health routes
 │       │   ├── utils/      # HttpError
 │       │   ├── app.ts      # Express app (no listen, testable)
@@ -110,6 +111,19 @@ npm test
 | POST | `/api/auth/register` | Create an account → `{ user, token }` |
 | POST | `/api/auth/login` | Log in → `{ user, token }` |
 | GET | `/api/auth/me` | Current user (requires `Authorization: Bearer <token>`) |
+| GET | `/api/applications` | List: `?status=APPLIED,INTERVIEW&q=intern&sort=deadline&order=asc&page=1&pageSize=20` |
+| POST | `/api/applications` | Create an application |
+| GET | `/api/applications/stats` | Dashboard numbers: per-stage counts, response rate, deadlines in the next `?days=14` |
+| GET | `/api/applications/:id` | Read one application |
+| PATCH | `/api/applications/:id` | Update fields (`null` clears an optional field) |
+| PATCH | `/api/applications/:id/status` | Move to another stage (recorded in history) |
+| GET | `/api/applications/:id/history` | Stage timeline, oldest first |
+| DELETE | `/api/applications/:id` | Delete (204) |
+
+All `/api/applications` routes require a bearer token. Users only ever see their own applications;
+another user's id returns `404`.
+
+Stages: `WISHLIST → APPLIED → ASSESSMENT → INTERVIEW → OFFER → ACCEPTED`, or `REJECTED` / `WITHDRAWN`.
 
 ### Example
 
@@ -119,6 +133,10 @@ curl -X POST http://localhost:4000/api/auth/register \
   -d '{"name":"Bram","email":"bram@example.com","password":"s3cure-pass"}'
 
 curl http://localhost:4000/api/auth/me -H "Authorization: Bearer <token>"
+
+curl -X POST http://localhost:4000/api/applications \
+  -H "Authorization: Bearer <token>" -H "Content-Type: application/json" \
+  -d '{"company":"GDP Labs","position":"SDE Intern","deadline":"2026-12-20"}'
 ```
 
 Errors always have the shape `{ "error": { "message": "...", "details": { ... } } }`.

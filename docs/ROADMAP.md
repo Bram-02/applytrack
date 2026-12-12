@@ -19,11 +19,11 @@ Every item below is sized to be one or two focused commits.
 
 - [ ] Initial database migration + seed script with demo data
 - [x] Auth: register, login, `GET /me` (bcrypt + JWT), auth middleware
-- [ ] Applications CRUD (`/api/applications`) with Zod validation
-- [ ] Ownership checks (users only see their own applications)
-- [ ] Filtering by status, search by company/position, sorting, pagination
-- [ ] Status change endpoint that records history (timeline)
-- [ ] Stats endpoint: totals per stage, response rate, upcoming deadlines
+- [x] Applications CRUD (`/api/applications`) with Zod validation
+- [x] Ownership checks (users only see their own applications)
+- [x] Filtering by status, search by company/position, sorting, pagination
+- [x] Status change endpoint that records history (timeline)
+- [x] Stats endpoint: totals per stage, response rate, upcoming deadlines
 - [ ] Integration tests against a real PostgreSQL service in CI
 - [ ] OpenAPI (Swagger) documentation at `/api/docs`
 - [ ] Rate limiting (login/register) and structured logging (pino)
