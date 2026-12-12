@@ -1,21 +1,16 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { createBrowserRouter, RouterProvider, type RouteObject } from "react-router";
+import { ApplicationsPage } from "./applications/ApplicationsPage";
+import { AppLayout } from "./components/AppLayout";
 import { AuthProvider, useAuth } from "./auth/AuthContext";
 import { PublicOnly, RequireAuth } from "./auth/guards";
 import { LoginPage } from "./auth/LoginPage";
 import { RegisterPage } from "./auth/RegisterPage";
 
 function HomePlaceholder() {
-  const { user, logout } = useAuth();
-  return (
-    <main className="p-8">
-      <h1 className="font-display text-4xl font-semibold">Hi, {user?.name}</h1>
-      <button onClick={logout} className="mt-4 text-stamp underline">
-        Sign out
-      </button>
-    </main>
-  );
+  const { user } = useAuth();
+  return <h1 className="font-display text-4xl font-semibold">Hi, {user?.name}</h1>;
 }
 
 function NotFound() {
@@ -41,7 +36,15 @@ export const routes: RouteObject[] = [
   },
   {
     element: <RequireAuth />,
-    children: [{ path: "/", element: <HomePlaceholder /> }],
+    children: [
+      {
+        element: <AppLayout />,
+        children: [
+          { path: "/", element: <HomePlaceholder /> },
+          { path: "/applications", element: <ApplicationsPage /> },
+        ],
+      },
+    ],
   },
   { path: "*", element: <NotFound /> },
 ];
