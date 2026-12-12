@@ -24,7 +24,7 @@ describe("authentication flow", () => {
     await user.type(screen.getByLabelText("Password"), "s3cure-pass");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
 
-    expect(await screen.findByRole("heading", { name: /Hi, Bram Naibaho/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Hi, Bram" })).toBeInTheDocument();
     expect(tokenStore.get()).toBe("t0k3n");
   });
 
@@ -72,7 +72,7 @@ describe("authentication flow", () => {
     mockApi({ "GET /auth/me": () => ({ status: 200, body: { user: testUser } }) });
     renderApp("/");
 
-    expect(await screen.findByRole("heading", { name: /Hi, Bram Naibaho/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Hi, Bram" })).toBeInTheDocument();
   });
 
   it("drops an expired token and asks to sign in again", async () => {

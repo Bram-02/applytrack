@@ -4,15 +4,11 @@ import { createBrowserRouter, RouterProvider, type RouteObject } from "react-rou
 import { ApplicationsPage } from "./applications/ApplicationsPage";
 import { BoardPage } from "./board/BoardPage";
 import { AppLayout } from "./components/AppLayout";
-import { AuthProvider, useAuth } from "./auth/AuthContext";
+import { DashboardPage } from "./dashboard/DashboardPage";
+import { AuthProvider } from "./auth/AuthContext";
 import { PublicOnly, RequireAuth } from "./auth/guards";
 import { LoginPage } from "./auth/LoginPage";
 import { RegisterPage } from "./auth/RegisterPage";
-
-function HomePlaceholder() {
-  const { user } = useAuth();
-  return <h1 className="font-display text-4xl font-semibold">Hi, {user?.name}</h1>;
-}
 
 function NotFound() {
   return (
@@ -41,7 +37,7 @@ export const routes: RouteObject[] = [
       {
         element: <AppLayout />,
         children: [
-          { path: "/", element: <HomePlaceholder /> },
+          { path: "/", element: <DashboardPage /> },
           { path: "/board", element: <BoardPage /> },
           { path: "/applications", element: <ApplicationsPage /> },
         ],

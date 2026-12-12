@@ -15,7 +15,7 @@ type Props = {
 /** Text rendered as split-flap tiles. Screen readers get the plain text. */
 export function FlapText({ text, size = "md", className }: Props) {
   return (
-    <span className={clsx("inline-flex flex-wrap gap-[3px]", className)}>
+    <span className={clsx("inline-flex gap-[3px] whitespace-nowrap", className)}>
       <span className="sr-only">{text}</span>
       {[...text].map((char, index) => (
         <span key={index} aria-hidden="true" className={clsx("flap", SIZES[size])}>
