@@ -2,6 +2,8 @@
 # Then open http://localhost:8080
 #
 # Only the database:          docker compose up -d db   (for `npm run dev` in apps/api)
+# With monitoring:            docker compose --profile monitoring up --build
+#                             Grafana http://localhost:3000  ·  Prometheus http://localhost:9090
 
 services:
   db:
@@ -68,5 +70,42 @@ services:
       api:
         condition: service_healthy
 
+  # ---------- Monitoring (optional profile) ----------
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    container_name: applytrack-prometheus
+    profiles: ["monitoring"]
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    depends_on:
+      - api
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    container_name: applytrack-grafana
+    profiles: ["monitoring"]
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-applytrack} # local only
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/applytrack.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
 volumes:
   db-data:
+  prometheus-data:
+  grafana-data:
