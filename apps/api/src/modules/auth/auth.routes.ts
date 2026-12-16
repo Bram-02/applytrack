@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { authAttempts } from "../../lib/metrics";
 import { authRateLimiter } from "../../middleware/rate-limit";
 import { requireAuth } from "../../middleware/require-auth";
 import { HttpError } from "../../utils/http-error";
@@ -33,9 +34,11 @@ export function authRouter({ users }: AuthDeps): Router {
 
     try {
       const user = await users.create({ email: input.email, name: input.name, passwordHash });
+      authAttempts.inc({ action: "register", result: "success" });
       res.status(201).json({ user: toPublicUser(user), token: signAccessToken(user.id) });
     } catch (err) {
       if (err instanceof EmailAlreadyExistsError) {
+        authAttempts.inc({ action: "register", result: "email_taken" });
         throw new HttpError(409, "Email is already registered");
       }
       throw err;
@@ -53,9 +56,11 @@ export function authRouter({ users }: AuthDeps): Router {
 
     // Same message for "no such user" and "wrong password"
     if (!user || !passwordMatches) {
+      authAttempts.inc({ action: "login", result: "failure" });
       throw new HttpError(401, "Invalid email or password");
     }
 
+    authAttempts.inc({ action: "login", result: "success" });
     res.json({ user: toPublicUser(user), token: signAccessToken(user.id) });
   });
 

@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { applicationsCreated, stageMoves } from "../../lib/metrics";
 import { requireAuth } from "../../middleware/require-auth";
 import { HttpError } from "../../utils/http-error";
 import type { ApplicationRepository } from "./application.repository";
@@ -46,6 +47,7 @@ export function applicationRouter({ applications }: ApplicationDeps): Router {
   router.post("/", async (req, res) => {
     const input = createApplicationSchema.parse(req.body);
     const app = await applications.create(req.userId!, input);
+    applicationsCreated.inc();
 
     res.status(201).location(`/api/applications/${app.id}`).json({
       application: toApplicationResponse(app),
@@ -82,6 +84,7 @@ export function applicationRouter({ applications }: ApplicationDeps): Router {
     const { status } = changeStatusSchema.parse(req.body);
     const app =
       (await applications.changeStatus(req.userId!, req.params.id, status)) ?? notFound();
+    stageMoves.inc({ to_status: status });
     res.json({ application: toApplicationResponse(app) });
   });
 
