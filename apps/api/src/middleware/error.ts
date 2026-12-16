@@ -13,7 +13,7 @@ export const notFound: RequestHandler = (req, _res, next) => {
   next(new HttpError(404, `Route ${req.method} ${req.originalUrl} not found`));
 };
 
-export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   if (err instanceof ZodError) {
     res.status(400).json(body("Validation failed", z.flattenError(err).fieldErrors));
     return;
@@ -35,7 +35,7 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     return;
   }
 
-  console.error(err);
+  req.log.error({ err }, "Unhandled error");
   const message =
     config.NODE_ENV === "production" ? "Internal server error" : String(err?.message ?? err);
   res.status(500).json(body(message));

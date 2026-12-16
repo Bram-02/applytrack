@@ -3,6 +3,7 @@ import cors from "cors";
 import helmet from "helmet";
 import { config } from "./config";
 import { errorHandler, notFound } from "./middleware/error";
+import { requestLogger } from "./middleware/request-logger";
 import { applicationRouter, type ApplicationDeps } from "./modules/applications/application.routes";
 import { authRouter, type AuthDeps } from "./modules/auth/auth.routes";
 import { healthRouter, type HealthDeps } from "./routes/health";
@@ -17,6 +18,10 @@ export type AppDeps = HealthDeps & AuthDeps & ApplicationDeps;
 export function createApp(deps: AppDeps): Express {
   const app = express();
 
+  // Behind Nginx, read the client IP from X-Forwarded-For (needed for rate limiting and logs)
+  app.set("trust proxy", config.TRUST_PROXY);
+
+  app.use(requestLogger);
   app.use(helmet());
   app.use(cors({ origin: config.CORS_ORIGIN }));
   app.use(express.json({ limit: "100kb" }));

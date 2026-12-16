@@ -1,5 +1,6 @@
 import { createApp } from "./app";
 import { config } from "./config";
+import { logger } from "./lib/logger";
 import { checkDatabase, prisma } from "./lib/prisma";
 import { createPrismaApplicationRepository } from "./modules/applications/prisma-application.repository";
 import { createPrismaUserRepository } from "./modules/users/prisma-user.repository";
@@ -11,11 +12,11 @@ const app = createApp({
 });
 
 const server = app.listen(config.PORT, () => {
-  console.log(`ApplyTrack API listening on http://localhost:${config.PORT} (${config.NODE_ENV})`);
+  logger.info(`ApplyTrack API listening on http://localhost:${config.PORT} (${config.NODE_ENV})`);
 });
 
 function shutdown(signal: string) {
-  console.log(`${signal} received, shutting down gracefully...`);
+  logger.info(`${signal} received, shutting down gracefully`);
   server.close(async () => {
     await prisma.$disconnect();
     process.exit(0);

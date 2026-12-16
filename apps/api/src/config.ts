@@ -22,6 +22,9 @@ const envSchema = z
     // Any value accepted by jsonwebtoken, e.g. "15m", "1d", "7d"
     JWT_EXPIRES_IN: z.string().default("1d"),
     BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(15).default(10),
+    LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
+    // Number of reverse proxies in front of the API (Nginx = 1), so client IPs are read correctly
+    TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === "production" && !env.JWT_SECRET) {
