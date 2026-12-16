@@ -26,7 +26,7 @@ Every item below is sized to be one or two focused commits.
 - [x] Stats endpoint: totals per stage, response rate, upcoming deadlines
 - [ ] Integration tests against a real PostgreSQL service in CI
 - [ ] OpenAPI (Swagger) documentation at `/api/docs`
-- [ ] Rate limiting (login/register) and structured logging (pino)
+- [x] Rate limiting (login/register) and structured logging (pino)
 - [x] Dependency audit: Zod 4, Vitest 4
 - [ ] Upgrade to Prisma 7 (clears remaining CLI-only audit advisories)
 
@@ -47,12 +47,13 @@ Every item below is sized to be one or two focused commits.
 ## Phase 3 — DevOps (11 – 20 Jan)
 
 - [x] Web app in CI (typecheck, test, build)
-- [ ] Frontend Dockerfile (Nginx) and full-stack Docker Compose
+- [x] Frontend Dockerfile (Nginx) and full-stack Docker Compose
+- [x] Full-stack smoke test in CI
 - [ ] Push images to GitHub Container Registry from CI
 - [ ] Deploy (API + database + web) with automatic deploy on `main`
-- [ ] Prometheus metrics endpoint + Grafana dashboard
+- [x] Prometheus metrics endpoint + Grafana dashboard
 - [ ] Kubernetes manifests (Deployment, Service, Ingress, Secret) tested on kind
-- [ ] Database migration job in the deploy pipeline
+- [x] Database migration step before the API starts (compose `migrate` service)
 
 ## Phase 4 — Polish (21 – 31 Jan)
 

@@ -19,13 +19,32 @@ ApplyTrack helps job seekers keep every application in one place: which company,
 - Stage changes recorded as a timeline; dashboard stats (response rate, upcoming deadlines)
 - Web app: sign-in, dashboard with a departures-board of deadlines, Kanban board with drag and
   drop (mouse and keyboard), searchable applications table with add/edit dialog
-- Liveness and readiness endpoints for monitoring and container orchestration
 - PostgreSQL schema (Prisma ORM): users, applications, status history
-- Docker Compose for PostgreSQL + API, multi-stage non-root Docker image
-- Automated tests (Vitest + Supertest) and GitHub Actions CI (test + image build)
+- Security: bcrypt, JWT, per-IP rate limiting on sign-in, Helmet headers, owner-scoped queries
+- Observability: JSON logs with request ids, Prometheus metrics, provisioned Grafana dashboard,
+  liveness and readiness endpoints
+- Docker: one `docker compose up` runs PostgreSQL, migrations, API and Nginx-served web app;
+  non-root multi-stage images
+- CI on every push: API and web tests, typecheck and build, then a smoke test of the whole
+  Docker stack
 
-**Planned** — see [docs/ROADMAP.md](docs/ROADMAP.md)
-- Containerized deployment, monitoring (Prometheus + Grafana), Kubernetes manifests
+**Next** — see [docs/ROADMAP.md](docs/ROADMAP.md): public deployment, Kubernetes manifests,
+end-to-end browser tests
+
+## Architecture
+
+```mermaid
+flowchart LR
+  browser[Browser] -->|:8080| nginx[web · Nginx<br/>React build]
+  nginx -->|/api| api[api · Express]
+  api --> db[(PostgreSQL)]
+  migrate[migrate · prisma migrate deploy] --> db
+  prometheus[Prometheus] -->|scrapes /metrics| api
+  grafana[Grafana] --> prometheus
+```
+
+The browser only talks to Nginx, which serves the React app and forwards `/api` to the API,
+so there is no CORS in production. `/metrics` is reachable inside the Docker network only.
 
 ## Tech Stack
 
@@ -35,7 +54,8 @@ ApplyTrack helps job seekers keep every application in one place: which company,
 | Database | PostgreSQL 16, Prisma ORM |
 | Frontend | React 19, Vite, TypeScript, Tailwind CSS 4, TanStack Query, React Router, dnd-kit |
 | Testing | Vitest 4, Supertest, Testing Library |
-| DevOps | Docker, Docker Compose, GitHub Actions |
+| DevOps | Docker, Docker Compose, Nginx, GitHub Actions |
+| Observability | pino (JSON logs), Prometheus, Grafana |
 
 ## Project Structure
 
@@ -108,8 +128,35 @@ Open http://localhost:5173. Requests to `/api` are forwarded to the API on port 
 
 ```bash
 docker compose up --build
-curl http://localhost:4000/api/health/ready
 ```
+
+Open http://localhost:8080. Compose starts PostgreSQL, applies migrations, then starts the API
+and the web app (each waits until the previous step is healthy).
+
+### Monitoring
+
+```bash
+docker compose --profile monitoring up --build
+```
+
+| Service | URL |
+|---|---|
+| Grafana (dashboard "ApplyTrack API", user `admin`, password `applytrack`) | http://localhost:3000 |
+| Prometheus | http://localhost:9090 |
+| Raw API metrics | http://localhost:4000/metrics |
+
+### Configuration (API)
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `DATABASE_URL` | — | PostgreSQL connection string |
+| `JWT_SECRET` | dev-only value | Token signing secret, at least 32 characters; **required in production** |
+| `JWT_EXPIRES_IN` | `1d` | Token lifetime |
+| `CORS_ORIGIN` | `http://localhost:5173` | Allowed browser origins, comma-separated |
+| `AUTH_RATE_LIMIT` | `20` | Sign-in / register attempts per IP per 15 minutes |
+| `TRUST_PROXY` | `0` | Reverse proxies in front of the API (`1` behind Nginx) |
+| `LOG_LEVEL` | `info` | `fatal` … `trace`, or `silent` |
+| `BCRYPT_ROUNDS` | `10` | Password hashing cost |
 
 ### Run tests
 
