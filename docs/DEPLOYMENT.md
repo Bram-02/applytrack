@@ -89,3 +89,13 @@ curl https://applytrack-api.onrender.com/api/health        # version = deployed 
 curl https://applytrack-api.onrender.com/api/health/ready  # database reachable
 curl https://<your-app>.vercel.app/api/health              # same, through the Vercel rewrite
 ```
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| Deploy workflow: `P1001 Can't reach database server` | Check the Neon string in the `DATABASE_URL` secret; it must end with `sslmode=require`. A sleeping Neon compute wakes on the first connection, so re-run once. |
+| Prisma error mentioning `channel_binding` | Remove `&channel_binding=require` from the Neon string (in GitHub and Render). |
+| `Wait until the new version is live` times out | Open the Render dashboard → the service's **Events/Logs**; a failed Docker build or missing env var shows there. |
+| Web app shows "Waking up the server" for long | Normal on the first visit after 15 idle minutes; check `/api/health` on Render directly if it lasts over two minutes. |
+| `vercel.app/api/...` returns 404 | The Render service name differs from `applytrack-api`; update the destination in `apps/web/vercel.json`. |
