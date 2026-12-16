@@ -6,7 +6,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "30s",
   "time": {
     "from": "now-1h",
@@ -108,7 +108,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(http_request_duration_seconds_count{route!~\"/metrics|unmatched\"}[5m]))",
+          "expr": "sum(rate(http_request_duration_seconds_count{route!~\"/metrics|/api/health.*|unmatched\"}[5m]))",
           "legendFormat": ""
         }
       ],
@@ -129,7 +129,8 @@
         "colorMode": "value",
         "graphMode": "area",
         "textMode": "auto"
-      }
+      },
+      "description": "User traffic only: health checks, Prometheus scrapes and unknown routes are excluded"
     },
     {
       "id": 3,
@@ -152,7 +153,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{route!~\"/metrics|unmatched\"}[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{route!~\"/metrics|/api/health.*|unmatched\"}[5m])))",
           "legendFormat": ""
         }
       ],
@@ -190,7 +191,8 @@
         "colorMode": "value",
         "graphMode": "area",
         "textMode": "auto"
-      }
+      },
+      "description": "User traffic only: health checks, Prometheus scrapes and unknown routes are excluded"
     },
     {
       "id": 4,
@@ -318,7 +320,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (method, route) (rate(http_request_duration_seconds_count{route!~\"/metrics|unmatched\"}[5m]))",
+          "expr": "sum by (method, route) (rate(http_request_duration_seconds_count{route!~\"/metrics|/api/health.*|unmatched\"}[5m]))",
           "legendFormat": "{{method}} {{route}}"
         }
       ],
@@ -342,7 +344,8 @@
         "tooltip": {
           "mode": "multi"
         }
-      }
+      },
+      "description": "User traffic only: health checks, Prometheus scrapes and unknown routes are excluded"
     },
     {
       "id": 7,
@@ -365,7 +368,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.50, sum by (le) (rate(http_request_duration_seconds_bucket{route!~\"/metrics|unmatched\"}[5m])))",
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(http_request_duration_seconds_bucket{route!~\"/metrics|/api/health.*|unmatched\"}[5m])))",
           "legendFormat": "p50"
         },
         {
@@ -374,7 +377,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{route!~\"/metrics|unmatched\"}[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{route!~\"/metrics|/api/health.*|unmatched\"}[5m])))",
           "legendFormat": "p95"
         },
         {
@@ -383,7 +386,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket{route!~\"/metrics|unmatched\"}[5m])))",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket{route!~\"/metrics|/api/health.*|unmatched\"}[5m])))",
           "legendFormat": "p99"
         }
       ],
@@ -407,7 +410,8 @@
         "tooltip": {
           "mode": "multi"
         }
-      }
+      },
+      "description": "User traffic only: health checks, Prometheus scrapes and unknown routes are excluded"
     },
     {
       "id": 8,
@@ -430,7 +434,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (status_code) (rate(http_request_duration_seconds_count{route!~\"/metrics|unmatched\"}[5m]))",
+          "expr": "sum by (status_code) (rate(http_request_duration_seconds_count{route!~\"/metrics|/api/health.*|unmatched\"}[5m]))",
           "legendFormat": "{{status_code}}"
         }
       ],
@@ -454,7 +458,8 @@
         "tooltip": {
           "mode": "multi"
         }
-      }
+      },
+      "description": "User traffic only: health checks, Prometheus scrapes and unknown routes are excluded"
     },
     {
       "id": 9,
