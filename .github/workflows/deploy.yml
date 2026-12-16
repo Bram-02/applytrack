@@ -1,0 +1,85 @@
+name: Deploy
+
+# Runs after CI passes on main (or by hand from the Actions tab).
+# The web app deploys itself through Vercel's GitHub integration;
+# this workflow handles the database migration and the API on Render.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  api:
+    name: Migrate database and deploy API
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      # The exact commit that passed CI
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      API_URL: ${{ vars.API_URL }}
+    steps:
+      - name: Check configuration
+        id: config
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$RENDER_DEPLOY_HOOK_URL" ] || [ -z "$API_URL" ]; then
+            echo "::notice::Deployment is not configured yet (see docs/DEPLOYMENT.md). Skipping."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        if: steps.config.outputs.ready == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+
+      - name: Set up Node.js
+        if: steps.config.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/api/package-lock.json
+
+      - name: Install API dependencies
+        if: steps.config.outputs.ready == 'true'
+        working-directory: apps/api
+        run: npm ci
+
+      # Migrations run before the new code goes live, so the API never sees a missing column
+      - name: Apply database migrations
+        if: steps.config.outputs.ready == 'true'
+        working-directory: apps/api
+        run: npx prisma migrate deploy
+
+      - name: Deploy this commit to Render
+        if: steps.config.outputs.ready == 'true'
+        run: curl -fsS -X POST -o /dev/null "${RENDER_DEPLOY_HOOK_URL}&ref=${SHA}"
+
+      - name: Wait until the new version is live
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          for i in $(seq 1 60); do
+            version=$(curl -fsS --max-time 30 "$API_URL/api/health" | jq -r .version 2>/dev/null || true)
+            if [ "$version" = "$SHA" ]; then
+              echo "Version $SHA is live"
+              exit 0
+            fi
+            echo "Live version: ${version:-not reachable yet}, waiting..."
+            sleep 15
+          done
+          echo "::error::Version $SHA was not live after 15 minutes. Check the Render dashboard."
+          exit 1
+
+      - name: Check readiness (database reachable)
+        if: steps.config.outputs.ready == 'true'
+        run: curl -fsS --max-time 30 "$API_URL/api/health/ready" | jq -e '.status == "ready"'

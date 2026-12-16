@@ -28,8 +28,10 @@ ApplyTrack helps job seekers keep every application in one place: which company,
 - CI on every push: API and web tests, typecheck and build, then a smoke test of the whole
   Docker stack
 
-**Next** — see [docs/ROADMAP.md](docs/ROADMAP.md): public deployment, Kubernetes manifests,
-end-to-end browser tests
+- Continuous deployment: after CI passes on `main`, migrations run on Neon and the same commit
+  is deployed to Render; Vercel publishes the web app ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md))
+
+**Next** — see [docs/ROADMAP.md](docs/ROADMAP.md): Kubernetes manifests, end-to-end browser tests
 
 ## Architecture
 

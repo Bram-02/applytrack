@@ -50,7 +50,8 @@ Every item below is sized to be one or two focused commits.
 - [x] Frontend Dockerfile (Nginx) and full-stack Docker Compose
 - [x] Full-stack smoke test in CI
 - [ ] Push images to GitHub Container Registry from CI
-- [ ] Deploy (API + database + web) with automatic deploy on `main`
+- [x] Deploy pipeline: migrations on Neon, API on Render (deploy hook per commit), web on Vercel
+- [ ] First live deployment and demo link in README
 - [x] Prometheus metrics endpoint + Grafana dashboard
 - [ ] Kubernetes manifests (Deployment, Service, Ingress, Secret) tested on kind
 - [x] Database migration step before the API starts (compose `migrate` service)
