@@ -4,6 +4,7 @@ import { createBrowserRouter, RouterProvider, type RouteObject } from "react-rou
 import { ApplicationsPage } from "./applications/ApplicationsPage";
 import { BoardPage } from "./board/BoardPage";
 import { AppLayout } from "./components/AppLayout";
+import { ServerBanner } from "./components/ServerBanner";
 import { DashboardPage } from "./dashboard/DashboardPage";
 import { AuthProvider } from "./auth/AuthContext";
 import { PublicOnly, RequireAuth } from "./auth/guards";
@@ -61,6 +62,7 @@ export function App() {
   const [queryClient] = useState(createQueryClient);
   return (
     <QueryClientProvider client={queryClient}>
+      <ServerBanner />
       <AuthProvider>
         <RouterProvider router={router} />
       </AuthProvider>

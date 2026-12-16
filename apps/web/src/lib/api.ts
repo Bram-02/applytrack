@@ -55,6 +55,12 @@ export async function api<T>(path: string, { method = "GET", body, signal }: Req
 
   if (response.status === 204) return undefined as T;
 
+  // A sleeping free-tier host or a proxy error page answers with HTML, not JSON
+  const isJson = response.headers.get("content-type")?.includes("application/json") ?? false;
+  if (!isJson && (response.ok || response.status >= 500)) {
+    throw new ApiError(503, "The server is starting up. Try again in a moment.");
+  }
+
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
@@ -78,3 +84,10 @@ export function toQuery(params: Record<string, string | number | undefined | nul
   const query = search.toString();
   return query ? `?${query}` : "";
 }
+
+/** Errors worth retrying: no connection, server starting up, gateway timeouts. */
+export function isTransient(error: unknown) {
+  return error instanceof ApiError && (error.status === 0 || error.status >= 500);
+}
+
+export const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

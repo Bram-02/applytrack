@@ -51,3 +51,20 @@ describe("toQuery", () => {
     expect(toQuery({})).toBe("");
   });
 });
+
+describe("sleeping or misbehaving hosts", () => {
+  it("treats an HTML page (e.g. a wake-up screen) as a temporary 503", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response("<html>Starting…</html>", { status: 200, headers: { "Content-Type": "text/html" } })),
+    );
+
+    await expect(api("/auth/me")).rejects.toMatchObject({ status: 503, message: expect.stringMatching(/starting up/) });
+  });
+
+  it("treats a gateway timeout page as a temporary error", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("Gateway Timeout", { status: 504 })));
+
+    await expect(api("/auth/me")).rejects.toMatchObject({ status: 503 });
+  });
+});

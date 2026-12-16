@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { api, setUnauthorizedHandler, tokenStore } from "../lib/api";
+import { api, isTransient, setUnauthorizedHandler, sleep, tokenStore } from "../lib/api";
 import type { AuthResponse, User } from "../lib/types";
 
 type AuthState =
@@ -24,6 +24,10 @@ type AuthContextValue = AuthState & {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+// 30 x 3 s covers a cold start of the free API host
+const RESTORE_ATTEMPTS = 30;
+const RESTORE_RETRY_MS = 3000;
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [state, setState] = useState<AuthState>(() =>
@@ -36,16 +40,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setState({ status: "signed-out", user: null });
   }, [queryClient]);
 
-  // Restore the session from a stored token
+  // Restore the session from a stored token. A sleeping server is retried (the free API host
+  // can take about a minute to wake up); only a real 401 means the token is no longer valid.
   useEffect(() => {
     if (state.status !== "loading") return;
     const controller = new AbortController();
-    api<{ user: User }>("/auth/me", { signal: controller.signal })
-      .then(({ user }) => setState({ status: "signed-in", user }))
-      .catch((err) => {
-        if (err instanceof DOMException && err.name === "AbortError") return;
-        logout();
-      });
+
+    (async () => {
+      for (let attempt = 1; ; attempt++) {
+        try {
+          const { user } = await api<{ user: User }>("/auth/me", { signal: controller.signal });
+          setState({ status: "signed-in", user });
+          return;
+        } catch (err) {
+          if (controller.signal.aborted) return;
+          if (!isTransient(err) || attempt >= RESTORE_ATTEMPTS) {
+            logout();
+            return;
+          }
+          await sleep(RESTORE_RETRY_MS);
+        }
+      }
+    })();
+
     return () => controller.abort();
   }, [state.status, logout]);
 
