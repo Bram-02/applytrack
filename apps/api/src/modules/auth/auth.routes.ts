@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { authRateLimiter } from "../../middleware/rate-limit";
 import { requireAuth } from "../../middleware/require-auth";
 import { HttpError } from "../../utils/http-error";
 import {
@@ -24,8 +25,9 @@ function getDummyHash() {
 
 export function authRouter({ users }: AuthDeps): Router {
   const router = Router();
+  const limiter = authRateLimiter();
 
-  router.post("/register", async (req, res) => {
+  router.post("/register", limiter, async (req, res) => {
     const input = registerSchema.parse(req.body);
     const passwordHash = await hashPassword(input.password);
 
@@ -40,7 +42,7 @@ export function authRouter({ users }: AuthDeps): Router {
     }
   });
 
-  router.post("/login", async (req, res) => {
+  router.post("/login", limiter, async (req, res) => {
     const input = loginSchema.parse(req.body);
     const user = await users.findByEmail(input.email);
 

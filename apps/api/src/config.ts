@@ -25,6 +25,8 @@ const envSchema = z
     LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
     // Number of reverse proxies in front of the API (Nginx = 1), so client IPs are read correctly
     TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
+    // Login / register attempts allowed per IP in a 15-minute window
+    AUTH_RATE_LIMIT: z.coerce.number().int().min(1).default(20),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === "production" && !env.JWT_SECRET) {
