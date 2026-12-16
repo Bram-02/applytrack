@@ -5,6 +5,9 @@ export type HealthDeps = {
   checkDatabase: () => Promise<void>;
 };
 
+/** Commit being served: Render sets RENDER_GIT_COMMIT; GIT_SHA can be set by any other platform. */
+const VERSION = (process.env.RENDER_GIT_COMMIT ?? process.env.GIT_SHA ?? "dev").slice(0, 40);
+
 export function healthRouter({ checkDatabase }: HealthDeps): Router {
   const router = Router();
 
@@ -13,6 +16,7 @@ export function healthRouter({ checkDatabase }: HealthDeps): Router {
     res.json({
       status: "ok",
       service: "applytrack-api",
+      version: VERSION,
       uptime: Math.round(process.uptime()),
       timestamp: new Date().toISOString(),
     });

@@ -7,7 +7,7 @@ describe("GET /api/health", () => {
     const res = await request(buildTestApp().app).get("/api/health");
 
     expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ status: "ok", service: "applytrack-api" });
+    expect(res.body).toMatchObject({ status: "ok", service: "applytrack-api", version: "dev" });
     expect(typeof res.body.uptime).toBe("number");
     expect(new Date(res.body.timestamp).toString()).not.toBe("Invalid Date");
   });
@@ -39,5 +39,13 @@ describe("GET /api/health/ready", () => {
 
     expect(res.status).toBe(503);
     expect(res.body).toEqual({ status: "not_ready", checks: { database: "down" } });
+  });
+});
+
+describe("caching", () => {
+  it("marks API responses as not cacheable", async () => {
+    const res = await request(buildTestApp().app).get("/api/health");
+
+    expect(res.headers["cache-control"]).toBe("no-store");
   });
 });

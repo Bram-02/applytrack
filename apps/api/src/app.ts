@@ -28,6 +28,12 @@ export function createApp(deps: AppDeps): Express {
   app.use(cors({ origin: config.CORS_ORIGIN }));
   app.use(express.json({ limit: "100kb" }));
 
+  // API responses are per-user data: never let a CDN (e.g. Vercel rewrites) or browser cache them
+  app.use("/api", (_req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+  });
+
   app.get("/metrics", metricsHandler);
   app.use("/api/health", healthRouter(deps));
   app.use("/api/auth", authRouter(deps));
