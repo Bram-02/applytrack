@@ -20,8 +20,10 @@ export const requestLogger = pinoHttp({
     if (res.statusCode >= 400) return "warn";
     return "info";
   },
-  // Health checks run every few seconds; logging them would drown everything else
-  autoLogging: { ignore: (req) => req.url?.startsWith("/api/health") ?? false },
+  // Health checks and Prometheus scrapes run every few seconds; logging them would drown everything else
+  autoLogging: {
+    ignore: (req) => (req.url?.startsWith("/api/health") || req.url === "/metrics") ?? false,
+  },
   serializers: {
     req: (req) => ({ id: req.id, method: req.method, url: req.url }),
     res: (res) => ({ statusCode: res.statusCode }),

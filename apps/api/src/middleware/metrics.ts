@@ -8,7 +8,8 @@ import { httpRequestDuration, registry } from "../lib/metrics";
 export const metricsMiddleware: RequestHandler = (req, res, next) => {
   const stopTimer = httpRequestDuration.startTimer();
   res.on("finish", () => {
-    const route = req.route ? `${req.baseUrl}${req.route.path}` : "unmatched";
+    // "/api/health" + "/" -> "/api/health" (no trailing slash in labels)
+    const route = req.route ? `${req.baseUrl}${req.route.path}`.replace(/(.)\/$/, "$1") : "unmatched";
     stopTimer({ method: req.method, route, status_code: String(res.statusCode) });
   });
   next();

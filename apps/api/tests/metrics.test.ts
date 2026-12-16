@@ -39,3 +39,15 @@ describe("GET /metrics", () => {
     expect(res.text).not.toContain("/api/nope/123");
   });
 });
+
+describe("route labels", () => {
+  it("drops the trailing slash of router root paths", async () => {
+    const { app } = buildTestApp();
+    await request(app).get("/api/health");
+
+    const res = await request(app).get("/metrics");
+
+    expect(res.text).toMatch(/route="\/api\/health",status_code="200"/);
+    expect(res.text).not.toContain('route="/api/health/"');
+  });
+});
